@@ -59,6 +59,7 @@
             <button class="nas-tab" type="button" role="tab" id="nas-tab-led" aria-controls="nas-panel-led" aria-selected="false" data-nas-tab="led">Status lights</button>
             <button class="nas-tab" type="button" role="tab" id="nas-tab-manual" aria-controls="nas-panel-manual" aria-selected="false" data-nas-tab="manual">Manual fixes</button>
             <button class="nas-tab" type="button" role="tab" id="nas-tab-logs" aria-controls="nas-panel-logs" aria-selected="false" data-nas-tab="logs">Share logs</button>
+            <button class="nas-tab" type="button" role="tab" id="nas-tab-finder" aria-controls="nas-panel-finder" aria-selected="false" data-nas-tab="finder">QNAP Finder</button>
           </div>
 
           <div class="nas-panel" id="nas-panel-ip" role="tabpanel" aria-labelledby="nas-tab-ip">
@@ -101,6 +102,19 @@
               <label for="log-input">Logs<textarea id="log-input" rows="6" placeholder="Paste log text here"></textarea></label>
               <div class="files-toolbar"><input id="log-file" type="file" accept=".txt,.log,.csv"><button type="button" id="log-redact" class="secondary-button">Redact</button><button type="button" id="log-copy" class="secondary-button" disabled>Copy redacted</button><button type="button" id="log-download" class="secondary-button" disabled>Download redacted</button></div>
               <pre id="log-output" class="log-output" aria-label="Redacted logs" hidden></pre>
+            </div>
+          </div>
+          <div class="nas-panel" id="nas-panel-finder" role="tabpanel" aria-labelledby="nas-tab-finder" hidden>
+            <div class="health-box">
+              <div class="small-label">QNAP FINDER</div>
+              <p>Needs the companion running on this phone (Termux) at 127.0.0.1:8787. Your password is sent only to your NAS through that companion and is not stored.</p>
+              <form id="finder-scan-form" class="fields"><label>Subnet <span>first three numbers</span><input id="finder-subnet" value="192.168.1" inputmode="decimal" required></label><button type="submit">Find QNAPs</button></form>
+              <p id="finder-scan-msg" class="files-message" role="status" aria-live="polite"></p>
+              <ul id="finder-results" class="files-list"></ul>
+              <form id="finder-login-form" class="fields" hidden><label>NAS IP <input id="finder-host" inputmode="decimal" required></label><label>Username <input id="finder-user" autocomplete="username" required></label><label>Password <input id="finder-pass" type="password" autocomplete="current-password" required></label><button type="submit">Connect and check health</button></form>
+              <p id="finder-login-msg" class="files-message" role="status" aria-live="polite"></p>
+              <div class="files-toolbar"><button type="button" id="finder-refresh" class="secondary-button" hidden>Refresh health</button><button type="button" id="finder-logout" class="secondary-button" hidden>Sign out</button></div>
+              <pre id="finder-health" class="log-output" aria-label="NAS health output" hidden></pre>
             </div>
           </div>
         </div>

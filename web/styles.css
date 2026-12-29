@@ -16,3 +16,9 @@
 .check-row { display: flex; gap: 10px; align-items: flex-start; }
 .check-row input { width: auto; margin-top: 4px; }
 #nas-form select, #log-input, #log-file { width: 100%; }
+
+/* QNAP Finder tab */
+#finder-scan-form, #finder-login-form { align-items: flex-end; }
+#finder-results { margin-top: 10px; }
+#finder-results li { margin-bottom: 8px; }
+#finder-health { margin-top: 12px; }

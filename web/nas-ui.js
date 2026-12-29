@@ -1,3 +1,4 @@
+import { initFinder } from './finder-ui.js';
 import { normalizeHost, normalizePort, buildNasUrl, probeNas, assessLeds, redactLog, MANUAL_STEPS } from './nas.js';
 
 const SETTINGS_KEY = 'personalCloud.nas.settings';
@@ -34,6 +35,7 @@ function initNasTabs() {
     led: $('nas-panel-led'),
     manual: $('nas-panel-manual'),
     logs: $('nas-panel-logs'),
+    finder: $('nas-panel-finder'),
   };
   function select(name) {
     for (const tab of tabs) {
@@ -52,6 +54,7 @@ function initNasTabs() {
 
 export function initNasTab() {
   initNasTabs();
+  initFinder();
   const form = $('nas-form');
   if (!form) return;
 
