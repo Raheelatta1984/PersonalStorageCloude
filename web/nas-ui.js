@@ -26,9 +26,48 @@ function renderSteps(list, steps) {
   }
 }
 
+function initNasTabs() {
+  const tabs = document.querySelectorAll('.nas-tab');
+  if (!tabs.length) return;
+  const panels = {
+    ip: $('nas-panel-ip'),
+    led: $('nas-panel-led'),
+    manual: $('nas-panel-manual'),
+    logs: $('nas-panel-logs'),
+  };
+  function select(name) {
+    for (const tab of tabs) {
+      const active = tab.dataset.nasTab === name;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    }
+    for (const [key, panel] of Object.entries(panels)) {
+      if (panel) panel.hidden = key !== name;
+    }
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => select(tab.dataset.nasTab));
+  }
+}
+
 export function initNasTab() {
+  initNasTabs();
   const form = $('nas-form');
   if (!form) return;
+
+  // One-click shortcut for the address suggested earlier (192.168.1.50).
+  const useSuggested = $('nas-use-suggested');
+  if (useSuggested) {
+    useSuggested.addEventListener('click', () => {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ host: '192.168.1.50', scheme: 'http', port: '' }));
+      $('nas-host').value = '192.168.1.50';
+      $('nas-scheme').value = 'http';
+      $('nas-port').value = '';
+      // requestSubmit fires the form's submit handler, which probes the NAS.
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+  }
 
   // Restore non-secret connection settings only.
   const saved = loadJson(SETTINGS_KEY, {});
