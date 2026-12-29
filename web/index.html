@@ -54,34 +54,68 @@
       <section class="section" id="family"><div class="section-heading"><div><div class="eyebrow muted">FAMILY &amp; OPERATIONS</div><h2>Space for everyone</h2><p>Request storage changes and, for administrators, manage allocations.</p></div></div><div class="files-card"><div id="family-locked" class="auth-setup">Sign in with a provisioned account to request a storage change.</div><div id="family-content" hidden><form id="request-form" class="compact-form"><label for="requested-bytes">Requested total limit <span>bytes</span><input type="number" min="0" step="1" id="requested-bytes" required placeholder="e.g. 2000000000"></label><button type="submit">Request change</button></form><p class="files-message" id="family-message" role="status" aria-live="polite"></p><ul class="files-list" id="own-requests" aria-label="Your quota requests"></ul></div><div id="admin-content" hidden><div class="admin-heading"><div><div class="small-label">ADMINISTRATOR</div><h3>Family allocations</h3><p>Manage existing Supabase user IDs. Administrator access is configured on the server.</p></div><button type="button" class="secondary-button" id="admin-refresh">Refresh</button></div><form id="admin-form" class="compact-form"><label for="admin-owner">User UUID<input id="admin-owner" required placeholder="Supabase user UUID"></label><label for="admin-limit">Total limit <span>bytes</span><input id="admin-limit" type="number" min="0" step="1" required></label><button type="submit">Set allocation</button></form><p class="files-message" id="admin-message" role="status" aria-live="polite"></p><div class="admin-columns"><div><div class="small-label">ALLOCATIONS</div><ul class="files-list" id="admin-owners"></ul></div><div><div class="small-label">PENDING REQUESTS</div><ul class="files-list" id="admin-requests"></ul></div></div><div class="health-box"><div class="small-label">READ-ONLY STORAGE CHECK</div><p id="health-summary">Checking…</p><small>This checks the application filesystem and catalog only. It does not verify NAS disks, backups, security, or connectivity.</small></div></div></div></section>
       <section class="section" id="nas-health"><div class="section-heading"><div><div class="eyebrow muted">YOUR NAS</div><h2>NAS health over Wi-Fi</h2><p>Check that your QNAP is reachable, see what its status lights mean, and work through the manual fixes. Nothing here changes the NAS.</p></div><span class="section-number">NAS HEALTH</span></div>
         <div class="files-card">
-          <form id="nas-form" class="compact-form" novalidate>
-            <label for="nas-host">NAS address <span>IP or host name</span><input id="nas-host" autocomplete="off" placeholder="e.g. 192.168.1.50" required></label>
-            <label for="nas-scheme">Protocol<select id="nas-scheme"><option value="http">http</option><option value="https">https</option></select></label>
-            <label for="nas-port">Port <span>optional</span><input id="nas-port" type="number" min="1" max="65535" inputmode="numeric" placeholder="8080"></label>
-            <button type="submit">Check connection</button>
-          </form>
-          <p class="files-message" id="nas-connection" role="status" aria-live="polite">Enter your NAS address to check it is reachable. Only the address is saved in this browser; no passwords.</p>
-          <div class="admin-columns">
-            <div><div class="small-label">LED STATUS</div>
-              <form id="led-form" class="compact-form">
-                <label for="led-status">System status LED<select id="led-status"><option value="unknown">Not sure</option><option value="green">Green</option><option value="red">Red</option><option value="red-green">Flashing red and green</option><option value="amber">Amber</option><option value="off">Off</option></select></label>
-                <label for="led-lan">LAN LED<select id="led-lan"><option value="unknown">Not sure</option><option value="amber">Amber / on</option><option value="off">Off</option></select></label>
-                <button type="submit">Show steps</button>
-              </form>
-              <p id="led-level" class="files-message" role="status" aria-live="polite"></p>
-              <ol id="led-steps" class="files-list"></ol>
-            </div>
-            <div><div class="small-label">MANUAL FIXES</div>
-              <p class="card-description">Tick each step as you complete it. Progress is saved in this browser.</p>
-              <ul id="manual-steps" class="files-list"></ul>
+          <div class="nas-tabs" role="tablist" aria-label="NAS health tools">
+            <button class="nas-tab active" type="button" role="tab" id="nas-tab-ip" aria-controls="nas-panel-ip" aria-selected="true" data-nas-tab="ip">Check NAS IP</button>
+            <button class="nas-tab" type="button" role="tab" id="nas-tab-led" aria-controls="nas-panel-led" aria-selected="false" data-nas-tab="led">Status lights</button>
+            <button class="nas-tab" type="button" role="tab" id="nas-tab-manual" aria-controls="nas-panel-manual" aria-selected="false" data-nas-tab="manual">Manual fixes</button>
+            <button class="nas-tab" type="button" role="tab" id="nas-tab-logs" aria-controls="nas-panel-logs" aria-selected="false" data-nas-tab="logs">Share logs</button>
+            <button class="nas-tab" type="button" role="tab" id="nas-tab-finder" aria-controls="nas-panel-finder" aria-selected="false" data-nas-tab="finder">QNAP Finder</button>
+          </div>
+
+          <div class="nas-panel" id="nas-panel-ip" role="tabpanel" aria-labelledby="nas-tab-ip">
+            <p class="card-description">Reachability only: a successful check proves the NAS answers on your network. It does not log in or report disk, backup or security health.</p>
+            <form id="nas-form" class="compact-form" novalidate>
+              <label for="nas-host">NAS address <span>IP or host name</span><input id="nas-host" autocomplete="off" placeholder="e.g. 192.168.1.50" required></label>
+              <label for="nas-scheme">Protocol<select id="nas-scheme"><option value="http">http</option><option value="https">https</option></select></label>
+              <label for="nas-port">Port <span>optional</span><input id="nas-port" type="number" min="1" max="65535" inputmode="numeric" placeholder="8080"></label>
+              <button type="submit">Check connection</button>
+            </form>
+            <p class="files-message" id="nas-connection" role="status" aria-live="polite">Enter your NAS address to check it is reachable. Only the address is saved in this browser; no passwords.</p>
+            <div class="nas-suggested">
+              <span class="small-label">SUGGESTED ADDRESS</span>
+              <p>Your NAS is often on a private address like <strong>192.168.1.50</strong>. Use it, or type your own above.</p>
+              <button type="button" class="secondary-button" id="nas-use-suggested">Use 192.168.1.50</button>
             </div>
           </div>
-          <div class="health-box">
-            <div class="small-label">SHARE LOGS</div>
-            <p>Paste System Logs or Notification Center text below. Passwords, IP and MAC addresses and e-mails are replaced before you copy or download it. Check the result before sharing it anywhere.</p>
-            <label for="log-input">Logs<textarea id="log-input" rows="6" placeholder="Paste log text here"></textarea></label>
-            <div class="files-toolbar"><input id="log-file" type="file" accept=".txt,.log,.csv"><button type="button" id="log-redact" class="secondary-button">Redact</button><button type="button" id="log-copy" class="secondary-button" disabled>Copy redacted</button><button type="button" id="log-download" class="secondary-button" disabled>Download redacted</button></div>
-            <pre id="log-output" class="log-output" aria-label="Redacted logs" hidden></pre>
+
+          <div class="nas-panel" id="nas-panel-led" role="tabpanel" aria-labelledby="nas-tab-led" hidden>
+            <div class="small-label">LED STATUS</div>
+            <form id="led-form" class="compact-form">
+              <label for="led-status">System status LED<select id="led-status"><option value="unknown">Not sure</option><option value="green">Green</option><option value="red">Red</option><option value="red-green">Flashing red and green</option><option value="amber">Amber</option><option value="off">Off</option></select></label>
+              <label for="led-lan">LAN LED<select id="led-lan"><option value="unknown">Not sure</option><option value="amber">Amber / on</option><option value="off">Off</option></select></label>
+              <button type="submit">Show steps</button>
+            </form>
+            <p id="led-level" class="files-message" role="status" aria-live="polite"></p>
+            <ol id="led-steps" class="files-list"></ol>
+          </div>
+
+          <div class="nas-panel" id="nas-panel-manual" role="tabpanel" aria-labelledby="nas-tab-manual" hidden>
+            <div class="small-label">MANUAL FIXES</div>
+            <p class="card-description">Tick each step as you complete it. Progress is saved in this browser.</p>
+            <ul id="manual-steps" class="files-list"></ul>
+          </div>
+
+          <div class="nas-panel" id="nas-panel-logs" role="tabpanel" aria-labelledby="nas-tab-logs" hidden>
+            <div class="health-box">
+              <div class="small-label">SHARE LOGS</div>
+              <p>Paste System Logs or Notification Center text below. Passwords, IP and MAC addresses and e-mails are replaced before you copy or download it. Check the result before sharing it anywhere.</p>
+              <label for="log-input">Logs<textarea id="log-input" rows="6" placeholder="Paste log text here"></textarea></label>
+              <div class="files-toolbar"><input id="log-file" type="file" accept=".txt,.log,.csv"><button type="button" id="log-redact" class="secondary-button">Redact</button><button type="button" id="log-copy" class="secondary-button" disabled>Copy redacted</button><button type="button" id="log-download" class="secondary-button" disabled>Download redacted</button></div>
+              <pre id="log-output" class="log-output" aria-label="Redacted logs" hidden></pre>
+            </div>
+          </div>
+          <div class="nas-panel" id="nas-panel-finder" role="tabpanel" aria-labelledby="nas-tab-finder" hidden>
+            <div class="health-box">
+              <div class="small-label">QNAP FINDER</div>
+              <p>Needs the companion running on this phone (Termux) at 127.0.0.1:8787. Your password is sent only to your NAS through that companion and is not stored.</p>
+              <form id="finder-scan-form" class="fields"><label>Subnet <span>first three numbers</span><input id="finder-subnet" value="192.168.1" inputmode="decimal" required></label><button type="submit">Find QNAPs</button></form>
+              <p id="finder-scan-msg" class="files-message" role="status" aria-live="polite"></p>
+              <ul id="finder-results" class="files-list"></ul>
+              <form id="finder-login-form" class="fields" hidden><label>NAS IP <input id="finder-host" inputmode="decimal" required></label><label>Username <input id="finder-user" autocomplete="username" required></label><label>Password <input id="finder-pass" type="password" autocomplete="current-password" required></label><button type="submit">Connect and check health</button></form>
+              <p id="finder-login-msg" class="files-message" role="status" aria-live="polite"></p>
+              <div class="files-toolbar"><button type="button" id="finder-refresh" class="secondary-button" hidden>Refresh health</button><button type="button" id="finder-logout" class="secondary-button" hidden>Sign out</button></div>
+              <pre id="finder-health" class="log-output" aria-label="NAS health output" hidden></pre>
+            </div>
           </div>
         </div>
       </section>
@@ -92,7 +126,7 @@
       </section>
       <section class="section roadmap" id="roadmap"><div class="section-heading"><div><div class="eyebrow muted">A THOUGHTFUL START</div><h2>What we're building towards</h2><p>The foundations are being planned. These features aren't active yet.</p></div><span class="section-number">04 / ROADMAP</span></div><div class="roadmap-grid"><article><div class="road-icon mint"><svg><use href="#hard-drive"/></svg></div><span class="road-index">01</span><h3>A home for your files</h3><p>Connect your QNAP NAS and build private storage spaces for the people you trust.</p><span class="road-status">PLANNED</span></article><article><div class="road-icon peach"><svg><use href="#shield"/></svg></div><span class="road-index">02</span><h3>Security by design</h3><p>Design accounts, access boundaries, backups and recovery before using real data.</p><span class="road-status">PLANNED</span></article><article><div class="road-icon lavender"><svg><use href="#spark"/></svg></div><span class="road-index">03</span><h3>Your personal AI</h3><p>Explore local and hybrid AI capabilities once the architecture is agreed.</p><span class="road-status">PLANNED</span></article></div></section>
       <section class="section" id="whats-new"><div class="section-heading"><div><div class="eyebrow muted">RELEASE NOTES</div><h2>What's new</h2><p>Recent changes to the prototype.</p></div><span class="section-number">05 / NEW</span></div>
-        <div class="roadmap-grid"><article><span class="road-index">NEW</span><h3>NAS health tab</h3><p>Check that your QNAP answers on your network, read the status-light guide, track manual fixes and share redacted logs.</p><span class="road-status">AVAILABLE</span></article><article><span class="road-index">NOTE</span><h3>Browser checks only</h3><p>The connection check cannot read NAS health or log in for you. HTTPS pages block plain http LAN addresses.</p><span class="road-status">LIMITED</span></article></div>
+        <div class="roadmap-grid"><article><span class="road-index">NEW</span><h3>NAS health tab</h3><p>Now split into sub-tabs — Check NAS IP, Status lights, Manual fixes and Share logs. The Check NAS IP tab has a one-click "Use 192.168.1.50" shortcut.</p><span class="road-status">AVAILABLE</span></article><article><span class="road-index">NOTE</span><h3>Browser checks only</h3><p>The connection check cannot read NAS health or log in for you. HTTPS pages block plain http LAN addresses.</p><span class="road-status">LIMITED</span></article></div>
       </section>
       <footer><span>PERSONAL CLOUD <span class="footer-star">✳</span></span><span>Made for a little more peace of mind.</span><span>EARLY PROTOTYPE</span></footer>
     </div>
