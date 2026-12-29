@@ -1,5 +1,6 @@
 import { calculateQuota } from './quota.js';
 import { createAuthService, signInWithPassword, signOutCurrentSession } from './auth.js';
+import { initNasTab } from './nas-ui.js';
 import { getFiles, getUsage, uploadFile, downloadFile, getOwnRequests, requestQuota, getAdminOwners, getAdminRequests, setOwnerQuota, approveQuotaRequest, getAdminHealth } from './files.js';
 
 const form = document.querySelector('#quota-form');
@@ -257,3 +258,5 @@ document.querySelector('#admin-form').addEventListener('submit', async event => 
   finally { button.disabled = false; }
 });
 document.querySelector('#admin-refresh').addEventListener('click', refreshFamily);
+
+initNasTab();
